@@ -1,0 +1,27 @@
+name: Gold Price Tracker
+on:
+  schedule:
+    - cron: '0 1 * * *' # รันทุก 8 โมงเช้าเวลาไทย
+  workflow_dispatch: # ให้เรากดรันเองได้ด้วย
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with: {python-version: '3.9'}
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run script
+        run: python main.py
+      - name: Commit files
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add gold_data.csv
+          git commit -m "Auto-update gold price"
+          git push
